@@ -7,34 +7,30 @@ from cocotb.triggers import ClockCycles
 
 
 @cocotb.test()
-async def test_project(dut):
-    dut._log.info("Start")
+async def test_demux_1to8_using_1to2(dut):
+    dut._log.info("Start demux verification")
 
-    # Set the clock period to 10 us (100 KHz)
     clock = Clock(dut.clk, 10, unit="us")
     cocotb.start_soon(clock.start())
 
-    # Reset
-    dut._log.info("Reset")
     dut.ena.value = 1
     dut.ui_in.value = 0
     dut.uio_in.value = 0
     dut.rst_n.value = 0
-    await ClockCycles(dut.clk, 10)
+    await ClockCycles(dut.clk, 2)
     dut.rst_n.value = 1
 
-    dut._log.info("Test project behavior")
+    # Check all select lines with din = 0 -> all outputs must be 0
+    for sel in range(8):
+        dut.ui_in.value = (sel << 1) | 0
+        await ClockCycles(dut.clk, 1)
+        got = int(dut.uo_out.value)
+        assert got == 0, f"din=0 sel={sel}: expected 0x00, got 0x{got:02x}"
 
-    # Set the input values you want to test
-    dut.ui_in.value = 20
-    dut.uio_in.value = 30
-
-    # Wait for one clock cycle to see the output values
-    await ClockCycles(dut.clk, 1)
-
-    # The following assersion is just an example of how to check the output values.
-    # Change it to match the actual expected output of your module:
-    assert dut.uo_out.value == 50
-
-    # Keep testing the module by changing the input values, waiting for
-    # one or more clock cycles, and asserting the expected output values.
+    # Check all select lines with din = 1 -> exactly one output must be high
+    for sel in range(8):
+        dut.ui_in.value = (sel << 1) | 1
+        await ClockCycles(dut.clk, 1)
+        got = int(dut.uo_out.value)
+        exp = 1 << sel
+        assert got == exp, f"din=1 sel={sel}: expected 0x{exp:02x}, got 0x{got:02x}"

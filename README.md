@@ -1,42 +1,45 @@
-![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
+# DEMUX 1-to-8 Using 1-to-2 DEMUXes
 
-# Tiny Tapeout Verilog Project Template
+This project implements a hierarchical 1-to-8 DEMUX built only from 1-to-2 DEMUX blocks.
 
-- [Read the documentation for project](docs/info.md)
+## Design summary
 
-## What is Tiny Tapeout?
+- Top module: tt_um_demux_1to8_1to2
+- Building block: demux_1to2
+- Structure: 3 levels, 7 instances of demux_1to2
 
-Tiny Tapeout is an educational project that aims to make it easier and cheaper than ever to get your digital and analog designs manufactured on a real chip.
+## Pin mapping
 
-To learn more and get started, visit https://tinytapeout.com.
+- Inputs:
+  - ui_in[0] = din
+  - ui_in[3:1] = sel[2:0]
+- Outputs:
+  - uo_out[7:0] = y[7:0]
+- Unused:
+  - ui_in[7:4], all uio pins
 
-## Set up your Verilog project
+## Expected behavior
 
-1. Add your Verilog files to the `src` folder.
-2. Edit the [info.yaml](info.yaml) and update information about your project, paying special attention to the `source_files` and `top_module` properties. If you are upgrading an existing Tiny Tapeout project, check out our [online info.yaml migration tool](https://tinytapeout.github.io/tt-yaml-upgrade-tool/).
-3. Edit [docs/info.md](docs/info.md) and add a description of your project.
-4. Adapt the testbench to your design. See [test/README.md](test/README.md) for more information.
+- If din = 0, then uo_out = 8'b00000000.
+- If din = 1, exactly one output bit is high:
+  - sel = 0 -> uo_out = 8'b00000001
+  - sel = 1 -> uo_out = 8'b00000010
+  - ...
+  - sel = 7 -> uo_out = 8'b10000000
 
-The GitHub action will automatically build the ASIC files using [LibreLane](https://www.zerotoasiccourse.com/terminology/librelane/).
+## Run simulation
 
-## Enable GitHub actions to build the results page
+From the test folder:
 
-- [Enabling GitHub Pages](https://tinytapeout.com/faq/#my-github-action-is-failing-on-the-pages-part)
+```sh
+make -B
+```
 
-## Resources
+If your environment does not have make on Windows, run the simulation inside WSL or MSYS2, or install a make package and Icarus Verilog.
 
-- [FAQ](https://tinytapeout.com/faq/)
-- [Digital design lessons](https://tinytapeout.com/digital_design/)
-- [Learn how semiconductors work](https://tinytapeout.com/siliwiz/)
-- [Join the community](https://tinytapeout.com/discord)
-- [Build your design locally](https://www.tinytapeout.com/guides/local-hardening/)
+Windows-friendly alternative (no make required):
 
-## What next?
-
-- [Submit your design to the next shuttle](https://app.tinytapeout.com/).
-- Edit [this README](README.md) and explain your design, how it works, and how to test it.
-- Share your project on your social network of choice:
-  - LinkedIn [#tinytapeout](https://www.linkedin.com/search/results/content/?keywords=%23tinytapeout) [@TinyTapeout](https://www.linkedin.com/company/100708654/)
-  - Mastodon [#tinytapeout](https://chaos.social/tags/tinytapeout) [@matthewvenn](https://chaos.social/@matthewvenn)
-  - X (formerly Twitter) [#tinytapeout](https://twitter.com/hashtag/tinytapeout) [@tinytapeout](https://twitter.com/tinytapeout)
-  - Bluesky [@tinytapeout.com](https://bsky.app/profile/tinytapeout.com)
+```sh
+cd test
+python run.py
+```

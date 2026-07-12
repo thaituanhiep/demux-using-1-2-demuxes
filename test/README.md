@@ -6,7 +6,7 @@ See below to get started or for more information, check the [website](https://ti
 ## Setting up
 
 1. Edit [Makefile](Makefile) and modify `PROJECT_SOURCES` to point to your Verilog files.
-2. Edit [tb.v](tb.v) and replace `tt_um_example` with your module name.
+2. Edit [tb.v](tb.v) and instantiate your top module name (this project uses `tt_um_demux_1to8_1to2`).
 
 ## How to run
 
@@ -14,6 +14,12 @@ To run the RTL simulation:
 
 ```sh
 make -B
+```
+
+On Windows, if make-based flow fails because of missing Unix tools, use:
+
+```sh
+python run.py
 ```
 
 To run gatelevel simulation, first harden your project and copy `../runs/wokwi/results/final/verilog/gl/{your_module_name}.v` to `gate_level_netlist.v`.
